@@ -1,43 +1,71 @@
-﻿using System.Linq.Expressions;
-using Application.Abstractions;
+﻿using Application.Abstractions.Repositories;
 using Domain.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace DAL.Implementation;
 
 public class Repository<TEntity, TId> : IRepository<TEntity, TId>
-    where TEntity : IBaseEntity<TId>
+    where TEntity : class, IBaseEntity<TId>
     where TId : struct
 {
-    protected readonly DatabaseContext _context;
+    protected readonly DatabaseContext Context;
 
     public Repository(DatabaseContext context)
     {
-        _context = context;
+        Context = context;
     }
 
-    public Task<TEntity?> GetByIdAsync(TId id)
+    public Task<TEntity[]> GetAsync(ISpecification<TEntity> spec)
+    {
+        IQueryable<TEntity> query = Context.Set<TEntity>();
+        query = ApplySpecification(query, spec);
+        return query.AsNoTracking().ToArrayAsync();
+    }
+
+    public Task<TEntity?> FirstOrDefaultAsync(ISpecification<TEntity> spec)
+    {
+        IQueryable<TEntity> query = Context.Set<TEntity>();
+        query = ApplySpecification(query, spec);
+        return query.AsNoTracking().FirstOrDefaultAsync();
+    }
+
+    public async Task<TId> AddAsync(TEntity entity)
+    {
+        Context.Set<TEntity>().Add(entity);
+        await Context.SaveChangesAsync();
+        return entity.Id;
+    }
+
+    public Task UpdateAsync(TEntity entity)
     {
         throw new NotImplementedException();
     }
 
-    public Task<TEntity[]> GetAsync(Expression<Func<TEntity, bool>>? predicate)
+    public Task<int> DeleteAsync(TId id)
     {
-        throw new NotImplementedException();
+        return Context.Set<TEntity>()
+            .Where(e => e.Id.Equals(id))
+            .ExecuteDeleteAsync();
     }
 
-    public Task AddAsync(TEntity taskList)
+    private static IQueryable<TEntity> ApplySpecification(IQueryable<TEntity> query, ISpecification<TEntity> spec)
     {
-        throw new NotImplementedException();
-    }
+        if (spec.Filter != null)
+        {
+            query = query.Where(spec.Filter);
+        }
 
-    public Task UpdateAsync(TEntity taskList)
-    {
-        throw new NotImplementedException();
-    }
+        query = spec.Includes.Aggregate(query,
+            (current, include) => current.Include(include));
 
-    public Task DeleteAsync(TId id)
-    {
-        throw new NotImplementedException();
+        if (spec.OrderBy != null)
+        {
+            query = spec.OrderByDescending
+                ? query.OrderByDescending(spec.OrderBy)
+                : query.OrderBy(spec.OrderBy);
+        }
+
+        return query;
     }
 }
 

@@ -13,7 +13,7 @@ public class AddUserIdHeaderOperationFilter : IOperationFilter
         {
             Name = "X-User-Id",
             In = ParameterLocation.Header,
-            Required = true, // or false if optional
+            Required = false,
             Schema = new OpenApiSchema
             {
                 Type = "string"

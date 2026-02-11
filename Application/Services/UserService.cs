@@ -1,4 +1,5 @@
 ﻿using Application.Abstractions;
+using Application.Abstractions.Repositories;
 using Domain.Models;
 
 namespace Application.Services;

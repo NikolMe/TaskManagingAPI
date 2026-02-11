@@ -12,7 +12,7 @@ public interface ITodoListService
 
     Task DeleteTodoList(AuthorizationContext context, Guid listId);
 
-    Task<TodoList> GetTodoList(AuthorizationContext context, Guid id);
+    Task<TodoList> GetTodoList(AuthorizationContext context, Guid listId);
 
     Task<TodoList[]> GetAllLists(AuthorizationContext context);
 }

@@ -1,0 +1,24 @@
+﻿using Domain.Models;
+
+namespace Application.Abstractions.Repositories;
+
+public interface IRepository<TEntity, TId>
+    where TEntity : IBaseEntity<TId>
+    where TId : struct
+{
+    Task<TEntity[]> GetAsync(ISpecification<TEntity> spec);
+
+    Task<TEntity?> FirstOrDefaultAsync(ISpecification<TEntity> spec);
+
+    Task<TId> AddAsync(TEntity entity);
+
+    Task UpdateAsync(TEntity entity);
+
+    Task<int> DeleteAsync(TId id);
+}
+
+public interface IRepository<TEntity>
+    : IRepository<TEntity, Guid>
+    where TEntity : BaseEntity
+{
+}

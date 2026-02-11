@@ -1,4 +1,5 @@
-﻿using Application.Abstractions;
+﻿using System.ComponentModel.DataAnnotations;
+using Application.Abstractions;
 using Microsoft.AspNetCore.Mvc;
 using WebApi.DTO.Models;
 
@@ -21,7 +22,7 @@ public class ListController : ControllerBase
     /// Створити новий список задач
     /// </summary>
     [HttpPost]
-    public async Task<ActionResult> CreateTaskList(UpsertTodoListDto listDto)
+    public async Task<ActionResult> CreateTaskList([FromBody, Required] UpsertTodoListDto listDto)
     {
         // await _todoListService.CreateTodoList(listDto.ToDto());
         return NotFound();
@@ -30,8 +31,8 @@ public class ListController : ControllerBase
     /// <summary>
     /// Змінити існуючий список задач
     /// </summary>
-    [HttpPut("{taskListId:guid}")]
-    public async Task<ActionResult> UpdateTaskList(Guid taskListId, UpsertTodoListDto listDto)
+    [HttpPut("{listId:guid}")]
+    public async Task<ActionResult> UpdateTaskList(Guid listId, [FromBody, Required] UpsertTodoListDto listDto)
     {
         return NotFound();
     }
@@ -39,8 +40,8 @@ public class ListController : ControllerBase
     /// <summary>
     /// Видалити існуючий список задач
     /// </summary>
-    [HttpDelete("{taskListId:guid}")]
-    public async Task<ActionResult> DeleteTaskList(Guid taskListId)
+    [HttpDelete("{listId:guid}")]
+    public async Task<ActionResult> DeleteTaskList(Guid listId)
     {
         return NotFound();
     }
@@ -48,8 +49,8 @@ public class ListController : ControllerBase
     /// <summary>
     /// Отримати один існуючий список задач
     /// </summary>
-    [HttpGet("{taskListId:guid}")]
-    public async Task<ActionResult> GetTaskList(Guid taskListId)
+    [HttpGet("{listId:guid}")]
+    public async Task<ActionResult> GetTaskList(Guid listId)
     {
         return NotFound();
     }
@@ -67,8 +68,8 @@ public class ListController : ControllerBase
     /// <summary>
     /// Додати звʼязок списку задач з користувачем
     /// </summary>
-    [HttpPost("{taskListId:guid}/users/{userId:guid}")]
-    public async Task<ActionResult> AddUserToTaskList(Guid taskListId, Guid userId)
+    [HttpPost("{listId:guid}/users/{userId:guid}")]
+    public async Task<ActionResult> AddUserToTaskList(Guid listId, Guid userId)
     {
         return NotFound();
     }
@@ -76,8 +77,8 @@ public class ListController : ControllerBase
     /// <summary>
     /// Отримати звʼязки списку задач з користувачами
     /// </summary>
-    [HttpGet("{taskListId:guid}/users")]
-    public async Task<ActionResult> GetTaskListUsers(Guid taskListId)
+    [HttpGet("{listId:guid}/users")]
+    public async Task<ActionResult> GetTaskListUsers(Guid listId)
     {
         return NotFound();
     }
@@ -85,8 +86,8 @@ public class ListController : ControllerBase
     /// <summary>
     /// Прибрати звʼязок списку задач з користувачем
     /// </summary>
-    [HttpDelete("{taskListId:guid}/users/{userId:guid}")]
-    public async Task<ActionResult> RemoveUserFromTaskList(Guid taskListId, Guid userId)
+    [HttpDelete("{listId:guid}/users/{userId:guid}")]
+    public async Task<ActionResult> RemoveUserFromTaskList(Guid listId, Guid userId)
     {
         return NotFound();
     }
