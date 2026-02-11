@@ -16,6 +16,7 @@ var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Nam
 var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
 builder.Services.AddSwaggerGen(c =>
 {
+    c.OperationFilter<AddUserIdHeaderOperationFilter>();
     c.IncludeXmlComments(xmlPath);
 });
 
@@ -32,12 +33,7 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
     app.UseSwagger();
     app.UseSwaggerUI();
-
-    app.MapGet("/", context =>
-    {
-        context.Response.Redirect("/swagger/index.html");
-        return Task.CompletedTask;
-    });
+    app.MapGet("/", () => Results.Redirect("/swagger"));
 }
 
 app.UseMiddleware<AuthorizationContextMiddleware>();
