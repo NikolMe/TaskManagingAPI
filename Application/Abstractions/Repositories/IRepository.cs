@@ -8,6 +8,8 @@ public interface IRepository<TEntity, TId>
 {
     Task<TEntity[]> GetAsync(ISpecification<TEntity> spec);
 
+    Task<TResult[]> GetAsync<TResult>(IProjectionSpecification<TEntity, TResult> spec);
+
     Task<TEntity?> FirstOrDefaultAsync(ISpecification<TEntity> spec);
 
     Task<TId> AddAsync(TEntity entity);

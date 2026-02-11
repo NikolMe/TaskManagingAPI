@@ -1,8 +1,4 @@
-﻿using System.Collections.Immutable;
-using Application.Abstractions;
-using Application.Authorization;
-
-namespace WebApi.Middleware;
+﻿namespace WebApi.Middleware;
 
 public class AuthorizationContextMiddleware
 {
@@ -18,13 +14,7 @@ public class AuthorizationContextMiddleware
         if (context.Request.Headers.TryGetValue("X-User-Id", out var userIdHeader) &&
             Guid.TryParse(userIdHeader.FirstOrDefault(), out var userId))
         {
-            var userService = context.RequestServices.GetRequiredService<IUserService>();
-            var (createdListIds, availableListIds) = await userService.GetListIdsForUser(userId);
-            context.Items["AuthorizationContext"] = new AuthorizationContext(userId)
-            {
-                CreatedListIds = createdListIds.ToImmutableHashSet(),
-                AvailableListIds = availableListIds.ToImmutableHashSet(),
-            };
+            context.Items["UserId"] = userId;
         }
 
         await _next(context);

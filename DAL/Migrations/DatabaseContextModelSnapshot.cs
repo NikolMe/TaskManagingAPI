@@ -89,17 +89,17 @@ namespace DAL.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("c2a51a0c-dc19-4b2f-abe9-961922ff1156"),
+                            Id = new Guid("7e2b1c7a-2e2a-4c7e-9b6a-8e3f2a1b4c5d"),
                             Name = "Test User 1"
                         },
                         new
                         {
-                            Id = new Guid("95a8cff9-a7ef-4594-afe2-f31dc25b074e"),
+                            Id = new Guid("3f8d9e1b-6c4a-4b2e-8d7f-1a2b3c4d5e6f"),
                             Name = "Test User 2"
                         },
                         new
                         {
-                            Id = new Guid("7cbd55a7-5b09-4fec-b563-fb7969abc0f4"),
+                            Id = new Guid("9a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d"),
                             Name = "Test User 3"
                         });
                 });

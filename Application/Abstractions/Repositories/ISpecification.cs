@@ -11,4 +11,8 @@ public interface ISpecification<TEntity>
     Expression<Func<TEntity, object>>? OrderBy { get; }
 
     bool OrderByDescending { get; }
+
+    int? Take { get; }
+
+    int? Skip { get; }
 }

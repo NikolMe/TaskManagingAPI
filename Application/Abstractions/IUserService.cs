@@ -1,10 +1,8 @@
-﻿namespace Application.Abstractions;
+﻿using Domain.Models.Projections;
 
-public record ListsInfo(
-    IReadOnlyCollection<Guid> CreatedListIds,
-    IReadOnlyCollection<Guid> AvailableListIds);
+namespace Application.Abstractions;
 
 public interface IUserService
 {
-    Task<ListsInfo> GetListIdsForUser(Guid userId);
+    Task<UserLists?> GetListIdsForUser(Guid userId);
 }

@@ -22,6 +22,13 @@ public class Repository<TEntity, TId> : IRepository<TEntity, TId>
         return query.AsNoTracking().ToArrayAsync();
     }
 
+    public Task<TResult[]> GetAsync<TResult>(IProjectionSpecification<TEntity, TResult> spec)
+    {
+        IQueryable<TEntity> query = Context.Set<TEntity>();
+        query = ApplySpecification(query, spec);
+        return query.AsNoTracking().Select(spec.Selector).ToArrayAsync();
+    }
+
     public Task<TEntity?> FirstOrDefaultAsync(ISpecification<TEntity> spec)
     {
         IQueryable<TEntity> query = Context.Set<TEntity>();
@@ -63,6 +70,11 @@ public class Repository<TEntity, TId> : IRepository<TEntity, TId>
             query = spec.OrderByDescending
                 ? query.OrderByDescending(spec.OrderBy)
                 : query.OrderBy(spec.OrderBy);
+        }
+
+        if (spec is { Skip: not null, Take: not null })
+        {
+            query = query.Skip(spec.Skip.Value).Take(spec.Take.Value);
         }
 
         return query;

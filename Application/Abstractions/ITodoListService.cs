@@ -14,5 +14,5 @@ public interface ITodoListService
 
     Task<TodoList> GetTodoList(AuthorizationContext context, Guid listId);
 
-    Task<TodoList[]> GetAllLists(AuthorizationContext context);
+    Task<TodoList[]> GetAllLists(AuthorizationContext authContext, int page, int pageSize);
 }

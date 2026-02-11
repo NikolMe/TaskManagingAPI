@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
+#pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
+
 namespace DAL.Migrations
 {
     /// <inheritdoc />
@@ -30,7 +32,7 @@ namespace DAL.Migrations
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     Name = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
                     OwnerId = table.Column<Guid>(type: "uuid", nullable: false),
-                    CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
+                    CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false, defaultValueSql: "NOW()")
                 },
                 constraints: table =>
                 {
@@ -85,6 +87,16 @@ namespace DAL.Migrations
                         principalTable: "tbl_Users",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.InsertData(
+                table: "tbl_Users",
+                columns: new[] { "Id", "Name" },
+                values: new object[,]
+                {
+                    { new Guid("3f8d9e1b-6c4a-4b2e-8d7f-1a2b3c4d5e6f"), "Test User 2" },
+                    { new Guid("7e2b1c7a-2e2a-4c7e-9b6a-8e3f2a1b4c5d"), "Test User 1" },
+                    { new Guid("9a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d"), "Test User 3" }
                 });
 
             migrationBuilder.CreateIndex(

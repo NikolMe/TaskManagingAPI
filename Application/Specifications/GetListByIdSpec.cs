@@ -2,9 +2,9 @@
 
 namespace Application.Specifications;
 
-public class GetByIdSpec : Specification<TodoList>
+public class GetListByIdSpec : Specification<TodoList>
 {
-    public GetByIdSpec(Guid id)
+    public GetListByIdSpec(Guid id)
     {
         Filter = l => l.Id == id;
         AddInclude(l => l.Tasks);

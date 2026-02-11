@@ -1,6 +1,8 @@
 ﻿using Application.Abstractions;
 using Application.Abstractions.Repositories;
+using Application.Specifications;
 using Domain.Models;
+using Domain.Models.Projections;
 
 namespace Application.Services;
 
@@ -13,8 +15,11 @@ public class UserService : IUserService
         _userRepository = userRepository;
     }
 
-    public Task<ListsInfo> GetListIdsForUser(Guid userId)
+    public async Task<UserLists?> GetListIdsForUser(Guid userId)
     {
-        throw new NotImplementedException();
+        var spec = new GetUserSpec(userId);
+        var result = (await _userRepository.GetAsync(spec));
+
+        return result.FirstOrDefault();
     }
 }

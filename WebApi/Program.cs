@@ -1,6 +1,7 @@
 using Application;
 using DAL;
 using Microsoft.EntityFrameworkCore;
+using WebApi.Authorization;
 using WebApi.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,6 +11,7 @@ builder.Services.AddControllers();
 
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApplicationServices();
+builder.Services.AddScoped<IAuthorizationContextProvider, AuthorizationContextProvider>();
 
 builder.Services.AddEndpointsApiExplorer();
 var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";

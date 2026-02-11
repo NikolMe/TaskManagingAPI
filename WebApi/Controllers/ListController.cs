@@ -1,6 +1,8 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using Application.Abstractions;
 using Microsoft.AspNetCore.Mvc;
+using WebApi.Authorization;
+using WebApi.DTO.Mapping;
 using WebApi.DTO.Models;
 
 namespace WebApi.Controllers;
@@ -11,28 +13,35 @@ public class ListController : ControllerBase
 {
     private readonly ITodoListService _todoListService;
     private readonly IUserListManagingService _userListManagingService;
+    private readonly IAuthorizationContextProvider _authorizationContextProvider;
 
-    public ListController(ITodoListService todoListService, IUserListManagingService userListManagingService)
+    public ListController(
+        ITodoListService todoListService,
+        IUserListManagingService userListManagingService,
+        IAuthorizationContextProvider authorizationContextProvider)
     {
         _todoListService = todoListService;
         _userListManagingService = userListManagingService;
+        _authorizationContextProvider = authorizationContextProvider;
     }
 
     /// <summary>
     /// Створити новий список задач
     /// </summary>
     [HttpPost]
-    public async Task<ActionResult> CreateTaskList([FromBody, Required] UpsertTodoListDto listDto)
+    public async Task<ActionResult> CreateList([FromBody, Required] UpsertTodoListDto listDto)
     {
-        // await _todoListService.CreateTodoList(listDto.ToDto());
-        return NotFound();
+        var authContext = await _authorizationContextProvider.GetAuthorizationContext(HttpContext.Items);
+        await _todoListService.CreateTodoList(authContext, listDto.ToCommand());
+
+        return Ok();
     }
 
     /// <summary>
     /// Змінити існуючий список задач
     /// </summary>
     [HttpPut("{listId:guid}")]
-    public async Task<ActionResult> UpdateTaskList(Guid listId, [FromBody, Required] UpsertTodoListDto listDto)
+    public async Task<ActionResult> UpdateList(Guid listId, [FromBody, Required] UpsertTodoListDto listDto)
     {
         return NotFound();
     }
@@ -41,18 +50,24 @@ public class ListController : ControllerBase
     /// Видалити існуючий список задач
     /// </summary>
     [HttpDelete("{listId:guid}")]
-    public async Task<ActionResult> DeleteTaskList(Guid listId)
+    public async Task<ActionResult> DeleteList(Guid listId)
     {
-        return NotFound();
+        var authContext = await _authorizationContextProvider.GetAuthorizationContext(HttpContext.Items);
+        await _todoListService.DeleteTodoList(authContext, listId);
+
+        return NoContent();
     }
 
     /// <summary>
     /// Отримати один існуючий список задач
     /// </summary>
     [HttpGet("{listId:guid}")]
-    public async Task<ActionResult> GetTaskList(Guid listId)
+    public async Task<ActionResult> GetList(Guid listId)
     {
-        return NotFound();
+        var authContext = await _authorizationContextProvider.GetAuthorizationContext(HttpContext.Items);
+        var list = await _todoListService.GetTodoList(authContext, listId);
+
+        return Ok(list.ToDto());
     }
 
     /// <summary>
@@ -60,35 +75,47 @@ public class ListController : ControllerBase
     /// з пагінацією та сортуванням за часом створення (від нових до старих)
     /// </summary>
     [HttpGet]
-    public async Task<ActionResult> GetTaskLists([FromQuery] int page = 1, [FromQuery] int pageSize = 20)
+    public async Task<ActionResult> GetLists([FromQuery] int page = 1, [FromQuery] int pageSize = 20)
     {
-        return NotFound();
+        var authContext = await _authorizationContextProvider.GetAuthorizationContext(HttpContext.Items);
+        var lists = await _todoListService.GetAllLists(authContext, page, pageSize);
+
+        return Ok(lists.Select(x => x.ToInfoDto()));
     }
 
     /// <summary>
     /// Додати звʼязок списку задач з користувачем
     /// </summary>
     [HttpPost("{listId:guid}/users/{userId:guid}")]
-    public async Task<ActionResult> AddUserToTaskList(Guid listId, Guid userId)
+    public async Task<ActionResult> AddUserToList(Guid listId, Guid userId)
     {
-        return NotFound();
+        var authContext = await _authorizationContextProvider.GetAuthorizationContext(HttpContext.Items);
+        await _userListManagingService.ProvideAccessToListForList(authContext, listId, userId);
+
+        return Ok();
     }
 
     /// <summary>
     /// Отримати звʼязки списку задач з користувачами
     /// </summary>
     [HttpGet("{listId:guid}/users")]
-    public async Task<ActionResult> GetTaskListUsers(Guid listId)
+    public async Task<ActionResult> GetListUsers(Guid listId)
     {
-        return NotFound();
+        var authContext = await _authorizationContextProvider.GetAuthorizationContext(HttpContext.Items);
+        var users = await _userListManagingService.GetUsersWithAccessForList(authContext, listId);
+
+        return Ok(users.Select(x => x.ToDto()));
     }
 
     /// <summary>
     /// Прибрати звʼязок списку задач з користувачем
     /// </summary>
     [HttpDelete("{listId:guid}/users/{userId:guid}")]
-    public async Task<ActionResult> RemoveUserFromTaskList(Guid listId, Guid userId)
+    public async Task<ActionResult> RemoveUserFromList(Guid listId, Guid userId)
     {
-        return NotFound();
+        var authContext = await _authorizationContextProvider.GetAuthorizationContext(HttpContext.Items);
+        await _userListManagingService.RemoveAccessToListForUser(authContext, listId, userId);
+
+        return NoContent();
     }
 }

@@ -37,6 +37,11 @@ public class TodoListService : ITodoListService
 
     public Task UpdateTodoList(AuthorizationContext context, Guid listId, UpsertListCommand upsertListCommand)
     {
+        if (!context.IsOwner(listId) && !context.IsAuthorizedUser(listId))
+        {
+            throw new UnauthorizedAccessException($"User {context.UserId} is not authorized to update a list {listId}.");
+        }
+
         throw new NotImplementedException();
     }
 
@@ -57,20 +62,21 @@ public class TodoListService : ITodoListService
             throw new UnauthorizedAccessException($"User {context.UserId} is not authorized to access a list {listId}.");
         }
 
-        var spec = new GetByIdSpec(listId);
+        var spec = new GetListByIdSpec(listId);
         var list = await _repository.FirstOrDefaultAsync(spec);
         return list ?? throw new NotFoundException("Cannot find list with listId " + listId);
     }
 
-    public Task<TodoList[]> GetAllLists(AuthorizationContext context)
+    public Task<TodoList[]> GetAllLists(AuthorizationContext authContext, int page, int pageSize)
     {
-        if (!context.UserId.HasValue)
+        if (!authContext.UserId.HasValue ||
+            (authContext.CreatedListIds.Count == 0 && authContext.AvailableListIds.Count == 0))
         {
             return Task.FromResult(Array.Empty<TodoList>());
         }
 
-        var listIds = context.AvailableListIds.Concat(context.CreatedListIds);
-        var spec = new AllListsSpec(listIds);
+        var allAvailableListIds = authContext.AvailableListIds.Concat(authContext.CreatedListIds);
+        var spec = new AllListsSpec(allAvailableListIds, take: pageSize, skip: pageSize *  (page - 1));
         return _repository.GetAsync(spec);
     }
 
