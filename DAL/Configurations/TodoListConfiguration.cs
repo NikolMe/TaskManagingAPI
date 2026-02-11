@@ -17,5 +17,9 @@ public class TodoListConfiguration : IEntityTypeConfiguration<TodoList>
         builder.HasMany(t => t.Tasks)
             .WithOne()
             .HasForeignKey(t => t.ListId);
+
+        builder
+            .Property(e => e.CreatedAt)
+            .HasDefaultValueSql("NOW()");
     }
 }

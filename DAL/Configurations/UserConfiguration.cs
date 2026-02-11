@@ -1,4 +1,5 @@
-﻿using Domain.Models;
+﻿using DAL.Helpers;
+using Domain.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -18,5 +19,7 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.HasMany(u => u.AvailableLists)
             .WithOne(ul => ul.User)
             .HasForeignKey(ul => ul.UserId);
+
+        builder.HasData(DataSeedingHelper.GetUsers());
     }
 }

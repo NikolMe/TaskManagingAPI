@@ -29,7 +29,9 @@ namespace DAL.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -83,6 +85,23 @@ namespace DAL.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("tbl_Users", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("c2a51a0c-dc19-4b2f-abe9-961922ff1156"),
+                            Name = "Test User 1"
+                        },
+                        new
+                        {
+                            Id = new Guid("95a8cff9-a7ef-4594-afe2-f31dc25b074e"),
+                            Name = "Test User 2"
+                        },
+                        new
+                        {
+                            Id = new Guid("7cbd55a7-5b09-4fec-b563-fb7969abc0f4"),
+                            Name = "Test User 3"
+                        });
                 });
 
             modelBuilder.Entity("Domain.Models.UserAvailableList", b =>
