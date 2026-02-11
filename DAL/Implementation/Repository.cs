@@ -19,21 +19,24 @@ public class Repository<TEntity, TId> : IRepository<TEntity, TId>
     {
         IQueryable<TEntity> query = Context.Set<TEntity>();
         query = ApplySpecification(query, spec);
-        return query.AsNoTracking().ToArrayAsync();
+
+        return query.ToArrayAsync();
     }
 
     public Task<TResult[]> GetAsync<TResult>(IProjectionSpecification<TEntity, TResult> spec)
     {
         IQueryable<TEntity> query = Context.Set<TEntity>();
         query = ApplySpecification(query, spec);
-        return query.AsNoTracking().Select(spec.Selector).ToArrayAsync();
+
+        return query.Select(spec.Selector).ToArrayAsync();
     }
 
     public Task<TEntity?> FirstOrDefaultAsync(ISpecification<TEntity> spec)
     {
         IQueryable<TEntity> query = Context.Set<TEntity>();
         query = ApplySpecification(query, spec);
-        return query.AsNoTracking().FirstOrDefaultAsync();
+
+        return query.FirstOrDefaultAsync();
     }
 
     public async Task<TId> AddAsync(TEntity entity)
@@ -43,16 +46,26 @@ public class Repository<TEntity, TId> : IRepository<TEntity, TId>
         return entity.Id;
     }
 
-    public Task UpdateAsync(TEntity entity)
+    public Task AddRangeAsync(IEnumerable<TEntity> entities)
     {
-        throw new NotImplementedException();
+        Context.Set<TEntity>().AddRange(entities);
+        return Context.SaveChangesAsync();
     }
 
-    public Task<int> DeleteAsync(TId id)
+    public async Task UpdateAsync(TEntity entity)
     {
-        return Context.Set<TEntity>()
-            .Where(e => e.Id.Equals(id))
-            .ExecuteDeleteAsync();
+        Context.Attach(entity);
+        Context.Entry(entity).State = EntityState.Modified;
+
+        await Context.SaveChangesAsync();
+        Context.Entry(entity).State = EntityState.Detached;
+    }
+
+    public Task<int> DeleteAsync(ISpecification<TEntity> spec)
+    {
+        IQueryable<TEntity> query = Context.Set<TEntity>();
+        query = ApplySpecification(query, spec);
+        return query.ExecuteDeleteAsync();
     }
 
     private static IQueryable<TEntity> ApplySpecification(IQueryable<TEntity> query, ISpecification<TEntity> spec)

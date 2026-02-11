@@ -22,10 +22,7 @@ public class UserListManagingService : IUserListManagingService
     public async Task ProvideAccessToListForList(AuthorizationContext context, Guid listId, Guid userId)
     {
         ValidatePermissions(context, listId);
-        if (context.IsOwner(listId))
-        {
-            throw new InvalidOperationException("This user is owner of provided list");
-        }
+        await ValidateOwner(listId, userId);
 
         var userAvailableList = new UserAvailableList
         {
@@ -52,18 +49,29 @@ public class UserListManagingService : IUserListManagingService
         return result.Users.ToArray();
     }
 
-    public Task RemoveAccessToListForUser(AuthorizationContext context, Guid listId, Guid userId)
+    public async Task RemoveAccessToListForUser(AuthorizationContext context, Guid listId, Guid userId)
     {
         ValidatePermissions(context, listId);
-        if (context.IsOwner(listId))
+        await ValidateOwner(listId, userId);
+
+        await _userAvailableListRepository.DeleteAsync(new UserAvailableListSpec(listId, userId));
+    }
+
+    private async Task ValidateOwner(Guid listId, Guid userId)
+    {
+        var ownerId = (await _listRepository.GetAsync(new OwnerIdByListSpec(listId))).FirstOrDefault();
+
+        if (ownerId == null || ownerId == Guid.Empty)
+        {
+            throw new NullReferenceException($"No list found by provided id {listId}");
+        }
+        if (ownerId == userId)
         {
             throw new InvalidOperationException("This user is owner of provided list");
         }
-
-        return _userAvailableListRepository.DeleteAsync((userId, listId));
     }
 
-    public static void ValidatePermissions(AuthorizationContext context, Guid listId)
+    private static void ValidatePermissions(AuthorizationContext context, Guid listId)
     {
         if (!context.IsAuthorizedUser(listId) && !context.IsOwner(listId))
         {

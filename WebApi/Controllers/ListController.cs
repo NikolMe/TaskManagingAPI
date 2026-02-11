@@ -43,7 +43,9 @@ public class ListController : ControllerBase
     [HttpPut("{listId:guid}")]
     public async Task<ActionResult> UpdateList(Guid listId, [FromBody, Required] UpsertTodoListDto listDto)
     {
-        return NotFound();
+        var authContext = await _authorizationContextProvider.GetAuthorizationContext(HttpContext.Items);
+        await _todoListService.UpdateTodoList(authContext, listId, listDto.ToCommand());
+        return Ok();
     }
 
     /// <summary>

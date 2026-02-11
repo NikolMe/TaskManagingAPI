@@ -14,9 +14,11 @@ public interface IRepository<TEntity, TId>
 
     Task<TId> AddAsync(TEntity entity);
 
+    Task AddRangeAsync(IEnumerable<TEntity> entities);
+
     Task UpdateAsync(TEntity entity);
 
-    Task<int> DeleteAsync(TId id);
+    Task<int> DeleteAsync(ISpecification<TEntity> spec);
 }
 
 public interface IRepository<TEntity>
