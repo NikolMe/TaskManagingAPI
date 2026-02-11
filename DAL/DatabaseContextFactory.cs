@@ -8,7 +8,7 @@ public class DatabaseContextFactory : IDesignTimeDbContextFactory<DatabaseContex
     public DatabaseContext CreateDbContext(string[] args)
     {
         var optionsBuilder = new DbContextOptionsBuilder<DatabaseContext>();
-        optionsBuilder.UseNpgsql("Host=localhost;Port=5432;Database=StoreDatabase;Username=myuser;Password=mypassword");
+        optionsBuilder.UseNpgsql("Host=localhost;Port=5432;Database=TodoDatabase;Username=myuser;Password=mypassword");
 
         return new DatabaseContext(optionsBuilder.Options);
     }

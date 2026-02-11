@@ -18,5 +18,7 @@ public class UserAvailableListConfiguration : IEntityTypeConfiguration<UserAvail
         builder.HasOne(ul => ul.List)
             .WithMany(t => t.AuthorizedUsers)
             .HasForeignKey(ul => ul.ListId);
+
+        builder.Ignore(t => t.Id);
     }
 }

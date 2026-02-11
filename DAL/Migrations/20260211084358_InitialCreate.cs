@@ -68,8 +68,7 @@ namespace DAL.Migrations
                 columns: table => new
                 {
                     UserId = table.Column<Guid>(type: "uuid", nullable: false),
-                    ListId = table.Column<Guid>(type: "uuid", nullable: false),
-                    Id = table.Column<ValueTuple<Guid, Guid>>(type: "record", nullable: false)
+                    ListId = table.Column<Guid>(type: "uuid", nullable: false)
                 },
                 constraints: table =>
                 {

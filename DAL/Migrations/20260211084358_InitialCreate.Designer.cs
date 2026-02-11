@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace DAL.Migrations
 {
     [DbContext(typeof(DatabaseContext))]
-    [Migration("20260211082004_InitialCreate")]
+    [Migration("20260211084358_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -95,9 +95,6 @@ namespace DAL.Migrations
 
                     b.Property<Guid>("ListId")
                         .HasColumnType("uuid");
-
-                    b.Property<ValueTuple<Guid, Guid>>("Id")
-                        .HasColumnType("record");
 
                     b.HasKey("UserId", "ListId");
 
