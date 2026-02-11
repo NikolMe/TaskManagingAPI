@@ -7,12 +7,12 @@ namespace WebApi.Middleware;
 public class AuthorizationContextMiddleware
 {
     private readonly RequestDelegate _next;
-    private readonly IUserListAccessService _iiUserListAccessService;
+    private readonly IUserService _iiUserService;
 
-    public AuthorizationContextMiddleware(RequestDelegate next, IUserListAccessService iiUserListAccessService)
+    public AuthorizationContextMiddleware(RequestDelegate next, IUserService iiUserService)
     {
         _next = next;
-        _iiUserListAccessService = iiUserListAccessService;
+        _iiUserService = iiUserService;
     }
 
     public async Task Invoke(HttpContext context)
@@ -20,7 +20,7 @@ public class AuthorizationContextMiddleware
         if (context.Request.Headers.TryGetValue("X-User-Id", out var userIdHeader) &&
             Guid.TryParse(userIdHeader.FirstOrDefault(), out var userId))
         {
-            var (createdListIds, availableListIds) = await _iiUserListAccessService.GetListIdsForUser(userId);
+            var (createdListIds, availableListIds) = await _iiUserService.GetListIdsForUser(userId);
             context.Items["AuthorizationContext"] = new AuthorizationContext(userId)
             {
                 CreatedListIds = createdListIds.ToImmutableHashSet(),
